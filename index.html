@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#3B3BF5"><link rel="icon" href="/icon.svg"><title>VidGrab: Free Video Downloader</title>
+<meta name="description" content="Paste a video link from YouTube, Facebook, Instagram, TikTok or X and download it in HD, SD or MP3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5F2;--card:#fff;--ink:#0E1A19;--mute:#5B6B68;--line:#DCE3DF;--acc:#3B3BF5;--acc-ink:#fff;--ok:#0F7B4F;--err:#C62828;--errbg:#FDECEC}
+:root[data-theme=dark]{--bg:#0B1413;--card:#122120;--ink:#EAF2EF;--mute:#9DB0AB;--line:#223634;--acc:#7C7CFF;--acc-ink:#0B1413;--err:#FF8A80;--errbg:#2A1716}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+[dir=rtl] body{font-family:"Noto Nastaliq Urdu",Inter,sans-serif;line-height:2}
+h1,h2,.logo{font-family:"Bricolage Grotesque",Inter,sans-serif;letter-spacing:-.02em}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] .logo{font-family:"Noto Nastaliq Urdu",sans-serif;letter-spacing:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:var(--acc-ink);font-style:normal;font-size:15px}
+.tools{display:flex;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.1;margin:28px 0 10px;font-weight:800}
+[dir=rtl] h1{line-height:1.6}
+.sub{color:var(--mute);margin:0 0 24px;font-size:17px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:12px 10px}
+input:focus{outline:0}
+.btn2{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:0 14px}
+.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:15px;font-weight:600;font-size:18px;display:flex;justify-content:center;align-items:center;gap:10px}
+.go:disabled,.dl:disabled{opacity:.7;cursor:wait}
+.spin{width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;display:none}
+.busy .spin{display:inline-block}
+@keyframes s{to{transform:rotate(360deg)}}
+.plats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.plats span{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:3px 10px;background:var(--card)}
+.ad{margin:24px 0;min-height:90px;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.err{background:var(--errbg);color:var(--err);border-radius:12px;padding:12px 14px;margin-top:14px;display:none}
+.res{display:none;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:18px}
+.res img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--line)}
+.meta{padding:14px 16px}.meta b{display:block;font-size:18px;line-height:1.35}.meta small{color:var(--mute)}
+.opts{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}
+.opt{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.opt span{font-weight:600}.opt em{font-style:normal;color:var(--mute);font-weight:400;margin-inline-start:6px}
+.dl{background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:9px 16px;font-weight:600;display:flex;gap:8px;align-items:center}
+h2{font-size:26px;margin:40px 0 12px}
+ol{padding-inline-start:22px;margin:0}li{margin:6px 0}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--mute)}
+footer{margin:48px 0 28px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+footer button{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:460px;padding:20px}
+dialog::backdrop{background:#0008}
+@media(min-width:560px){.box{flex-direction:row;align-items:center}.go{padding:14px 26px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><i>↓</i>VidGrab</div>
+  <div class="tools">
+    <button class="chip" id="theme" aria-label="Theme">◐</button>
+    <button class="chip" id="lang">اردو</button>
+  </div>
+</header>
+
+<main>
+  <h1 data-t="h1">Download any video. Just paste the link.</h1>
+  <p class="sub" data-t="sub">Free, fast and no sign-up. Works with the apps you already use.</p>
+
+  <div class="box" id="box">
+    <div class="row" style="flex:1">
+      <input id="url" type="url" inputmode="url" autocomplete="off" data-p="ph" placeholder="Paste video link here" aria-label="Video link">
+      <button class="btn2" id="paste" data-t="paste">Paste</button>
+      <button class="btn2" id="clear" data-t="clear" hidden>Clear</button>
+    </div>
+    <button class="go" id="go"><span class="spin"></span><span data-t="go">Download</span></button>
+  </div>
+
+  <div class="plats"><span>YouTube</span><span>Facebook</span><span>Instagram</span><span>TikTok</span><span>X / Twitter</span></div>
+  <div class="err" id="err" role="alert"></div>
+
+  <section class="res" id="res">
+    <img id="thumb" alt="">
+    <div class="meta"><b id="title"></b><small id="dur"></small></div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <div class="ad">Ad space (728×90 / 320×100)</div>
+
+  <h2 data-t="howh">How to use</h2>
+  <ol>
+    <li data-t="s1">Open the app and copy the video link.</li>
+    <li data-t="s2">Paste it above and tap Download.</li>
+    <li data-t="s3">Choose a quality and save the file.</li>
+  </ol>
+
+  <h2 data-t="faqh">Questions</h2>
+  <details><summary data-t="q1">Is it free?</summary><p data-t="a1">Yes. No sign-up and no limits on the number of videos, within fair use.</p></details>
+  <details><summary data-t="q2">Where do files go?</summary><p data-t="a2">They save to your Downloads folder, or to your gallery or Files app on a phone.</p></details>
+  <details><summary data-t="q3">Why did my link fail?</summary><p data-t="a3">Private videos, deleted videos and very long videos can't be downloaded. Check the link and try again.</p></details>
+  <details><summary data-t="q4">Is this legal?</summary><p data-t="a4">Only download content you own or have permission to save. You are responsible for how you use files.</p></details>
+
+  <div class="ad">Ad space</div>
+</main>
+
+<footer>
+  <span>© VidGrab</span>
+  <span><button data-d="privacy" data-t="privacy">Privacy Policy</button> · <button data-d="terms" data-t="terms">Terms</button> · <button data-d="dmca" data-t="dmca">DMCA</button></span>
+</footer>
+</div>
+
+<dialog id="dlg"><h2 id="dh" style="margin-top:0"></h2><p id="db"></p><button class="chip" onclick="dlg.close()" data-t="close">Close</button></dialog>
+
+<script>
+const T={
+en:{h1:"Download any video. Just paste the link.",sub:"Free, fast and no sign-up. Works with the apps you already use.",ph:"Paste video link here",paste:"Paste",clear:"Clear",go:"Download",howh:"How to use",s1:"Open the app and copy the video link.",s2:"Paste it above and tap Download.",s3:"Choose a quality and save the file.",faqh:"Questions",q1:"Is it free?",a1:"Yes. No sign-up and no limits on the number of videos, within fair use.",q2:"Where do files go?",a2:"They save to your Downloads folder, or to your gallery or Files app on a phone.",q3:"Why did my link fail?",a3:"Private videos, deleted videos and very long videos can't be downloaded. Check the link and try again.",q4:"Is this legal?",a4:"Only download content you own or have permission to save. You are responsible for how you use files.",privacy:"Privacy Policy",terms:"Terms",dmca:"DMCA",close:"Close",save:"Save",wait:"Preparing…",audio:"Audio only",
+ e_empty:"Paste a video link first.",e_invalid_url:"That doesn't look like a valid link. Copy the full video link and try again.",e_private_video:"This video is private or needs a login, so it can't be downloaded.",e_unsupported:"This website isn't supported yet.",e_failed:"Couldn't get this video. Check the link or try again in a minute.",e_rate_limited:"Too many requests. Wait a minute and try again.",e_busy:"The server is busy. Try again in a moment.",e_too_large_or_long:"This video is too long or too large.",e_net:"Connection problem. Check your internet and try again.",
+ privacy_t:"Privacy Policy",privacy_b:"We don't require an account and don't store the videos you download. Links are processed only to prepare your file. Replace this text with your full policy and contact email.",terms_t:"Terms of Use",terms_b:"Use this service only for content you own or are allowed to download. You are responsible for following copyright law and each platform's rules. The service is provided as is.",dmca_t:"DMCA",dmca_b:"If you are a copyright owner and believe content was accessed through this site unlawfully, email us at your@email.com with the link and proof of ownership."},
+ur:{h1:"کوئی بھی ویڈیو ڈاؤنلوڈ کریں۔ بس لنک پیسٹ کریں۔",sub:"مفت، تیز اور بغیر سائن اپ۔ آپ کی پسندیدہ ایپس کے ساتھ کام کرتا ہے۔",ph:"ویڈیو کا لنک یہاں پیسٹ کریں",paste:"پیسٹ",clear:"صاف",go:"ڈاؤنلوڈ",howh:"استعمال کا طریقہ",s1:"ایپ کھولیں اور ویڈیو کا لنک کاپی کریں۔",s2:"اوپر پیسٹ کریں اور ڈاؤنلوڈ دبائیں۔",s3:"کوالٹی چنیں اور فائل محفوظ کریں۔",faqh:"سوالات",q1:"کیا یہ مفت ہے؟",a1:"جی ہاں۔ سائن اپ کی ضرورت نہیں اور مناسب استعمال میں ویڈیوز کی کوئی حد نہیں۔",q2:"فائل کہاں محفوظ ہوتی ہے؟",a2:"آپ کے ڈاؤنلوڈز فولڈر میں، یا فون میں گیلری یا فائلز ایپ میں۔",q3:"میرا لنک کیوں نہیں چلا؟",a3:"پرائیویٹ، ڈیلیٹ شدہ یا بہت لمبی ویڈیوز ڈاؤنلوڈ نہیں ہو سکتیں۔ لنک چیک کر کے دوبارہ کوشش کریں۔",q4:"کیا یہ قانونی ہے؟",a4:"صرف وہ مواد ڈاؤنلوڈ کریں جو آپ کا اپنا ہو یا جس کی اجازت ہو۔ فائلوں کے استعمال کی ذمہ داری آپ کی ہے۔",privacy:"پرائیویسی پالیسی",terms:"شرائط",dmca:"DMCA",close:"بند کریں",save:"محفوظ کریں",wait:"تیار ہو رہی ہے…",audio:"صرف آڈیو",
+ e_empty:"پہلے ویڈیو کا لنک پیسٹ کریں۔",e_invalid_url:"یہ درست لنک نہیں لگتا۔ پورا لنک کاپی کر کے دوبارہ کوشش کریں۔",e_private_video:"یہ ویڈیو پرائیویٹ ہے یا لاگ ان مانگتی ہے، اس لیے ڈاؤنلوڈ نہیں ہو سکتی۔",e_unsupported:"یہ ویب سائٹ ابھی سپورٹ نہیں ہے۔",e_failed:"یہ ویڈیو نہیں مل سکی۔ لنک چیک کریں یا ایک منٹ بعد دوبارہ کوشش کریں۔",e_rate_limited:"بہت زیادہ درخواستیں۔ ایک منٹ انتظار کریں۔",e_busy:"سرور مصروف ہے۔ تھوڑی دیر بعد کوشش کریں۔",e_too_large_or_long:"یہ ویڈیو بہت لمبی یا بہت بڑی ہے۔",e_net:"کنکشن کا مسئلہ ہے۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
+ privacy_t:"پرائیویسی پالیسی",privacy_b:"ہم اکاؤنٹ نہیں مانگتے اور ڈاؤنلوڈ کی گئی ویڈیوز محفوظ نہیں کرتے۔ لنک صرف آپ کی فائل تیار کرنے کے لیے پراسیس ہوتا ہے۔ اس متن کی جگہ اپنی مکمل پالیسی اور ای میل لکھیں۔",terms_t:"استعمال کی شرائط",terms_b:"یہ سروس صرف اس مواد کے لیے استعمال کریں جو آپ کا ہو یا جس کی اجازت ہو۔ کاپی رائٹ اور ہر پلیٹ فارم کے قوانین کی پابندی آپ کی ذمہ داری ہے۔",dmca_t:"DMCA",dmca_b:"اگر آپ کاپی رائٹ کے مالک ہیں اور سمجھتے ہیں کہ اس سائٹ سے مواد غیر قانونی طور پر حاصل کیا گیا، تو لنک اور ملکیت کے ثبوت کے ساتھ your@email.com پر لکھیں۔"}};
+const $=id=>document.getElementById(id);
+let L=localStorage.lang||"en",cur="";
+function applyLang(){
+  const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L=="ur"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t[e.dataset.p]);
+  $("lang").textContent=L=="ur"?"English":"اردو";
+}
+$("lang").onclick=()=>{L=L=="ur"?"en":"ur";try{localStorage.lang=L}catch(e){}applyLang()};
+(function(){let m=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=m})();
+$("theme").onclick=()=>{const d=document.documentElement.dataset.theme=="dark"?"light":"dark";document.documentElement.dataset.theme=d;try{localStorage.theme=d}catch(e){}};
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const k=b.dataset.d;$("dh").textContent=T[L][k+"_t"];$("db").textContent=T[L][k+"_b"];$("dlg").showModal()});
+const url=$("url");
+url.oninput=()=>{$("clear").hidden=!url.value;$("paste").hidden=!!url.value};
+$("paste").onclick=async()=>{try{url.value=await navigator.clipboard.readText();url.oninput();}catch(e){url.focus()}};
+$("clear").onclick=()=>{url.value="";url.oninput();$("res").style.display="none";$("err").style.display="none";url.focus()};
+function showErr(code){const e=$("err");e.textContent=T[L]["e_"+code]||T[L].e_failed;e.style.display="block";$("res").style.display="none"}
+function fmt(s){if(!s)return"";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(r).padStart(2,"0")}
+async function errCode(r){try{return(await r.json()).detail}catch(e){return"failed"}}
+$("go").onclick=async()=>{
+  const v=url.value.trim();$("err").style.display="none";
+  if(!v)return showErr("empty");
+  $("go").disabled=true;$("go").classList.add("busy");
+  try{
+    const r=await fetch("/api/info",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:v})});
+    if(!r.ok)return showErr(await errCode(r));
+    const d=await r.json();cur=v;
+    $("thumb").src=d.thumbnail||"";$("thumb").style.display=d.thumbnail?"block":"none";
+    $("title").textContent=d.title;$("dur").textContent=[d.uploader,fmt(d.duration)].filter(Boolean).join(" · ");
+    const o=$("opts");o.innerHTML="";
+    d.options.forEach(x=>{
+      const row=document.createElement("div");row.className="opt";
+      const lab=x.q=="audio"?"MP3<em>"+T[L].audio+"</em>":x.label+(x.height?"<em>"+x.height+"p</em>":"");
+      row.innerHTML="<span>"+lab+"</span>";
+      const b=document.createElement("button");b.className="dl";b.innerHTML='<span class="spin"></span><span>'+T[L].save+"</span>";
+      b.onclick=()=>save(b,x.q,d.title);row.appendChild(b);o.appendChild(row);
+    });
+    $("res").style.display="block";$("res").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(e){showErr("net")}
+  finally{$("go").disabled=false;$("go").classList.remove("busy")}
+};
+async function save(b,q,title){
+  const lbl=b.lastChild;const old=lbl.textContent;b.disabled=true;b.classList.add("busy");lbl.textContent=T[L].wait;
+  try{
+    const r=await fetch("/api/download?url="+encodeURIComponent(cur)+"&q="+q);
+    if(!r.ok)return showErr(await errCode(r));
+    const blob=await r.blob();
+    let name=(title||"video").replace(/[\\/:*?"<>|]/g,"").slice(0,80)+(q=="audio"?".mp3":".mp4");
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }catch(e){showErr("net")}
+  finally{b.disabled=false;b.classList.remove("busy");lbl.textContent=old}
+}
+url.addEventListener("keydown",e=>{if(e.key=="Enter")$("go").click()});
+applyLang();url.oninput();if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script>
+</body>
+</html>
